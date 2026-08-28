@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cass' Sticker Shop 🎀</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+
+<header>
+
+    <div class="brand">
+
+        <h1>🎀 CASS' STICKER SHOP 🎀</h1>
+
+        <p>
+            Cute stickers • ONLY ₱2 EACH • made with love 💗
+        </p>
+
+    </div>
+
+    <button class="cart-button" onclick="toggleCart()">
+
+        🛒 Cart
+        (<span id="cartCount">0</span>)
+
+    </button>
+
+</header>
+
+
+<!-- =========================
+     CATEGORY BUTTONS
+========================= -->
+
+<nav>
+
+    <button class="active"
+        onclick="filterProducts('All', this)">
+        ✨ All
+    </button>
+
+    <button onclick="filterProducts('Cute & Food', this)">
+        🍦 Cute & Food
+    </button>
+
+    <button onclick="filterProducts('Characters', this)">
+        🌸 Characters
+    </button>
+
+    <button onclick="filterProducts('Katsdye', this)">
+        🎤 KATSEYE
+    </button>
+
+    <button onclick="filterProducts('BINI', this)">
+        🌷 BINI
+    </button>
+
+    <button onclick="filterProducts('Names', this)">
+        ✏️ Custom
+    </button>
+
+    <button onclick="filterProducts('Shapes', this)">
+        ⭐ Shapes
+    </button>
+
+    <button onclick="filterProducts('Animals', this)">
+        🐱 Animals
+    </button>
+
+</nav>
+
+
+<!-- =========================
+     HERO
+========================= -->
+
+<section class="hero">
+
+    <div>
+
+        <h2>
+            Pick your stickers! 💗
+        </h2>
+
+        <p>
+            EVERY SINGLE STICKER IS ONLY
+            <strong>₱2!</strong>
+        </p>
+
+        <small>
+            Choose your favorites and add them to your cart!
+        </small>
+
+    </div>
+
+    <div class="price-bubble">
+
+        ₱2
+
+        <span>
+            EVERYTHING!
+        </span>
+
+    </div>
+
+</section>
+
+
+<!-- =========================
+     PRODUCTS
+========================= -->
+
+<main id="products"></main>
+
+
+<!-- =========================
+     CART
+========================= -->
+
+<aside id="cart">
+
+    <div class="cart-header">
+
+        <h2>
+            🛒 Your Cart
+        </h2>
+
+        <button onclick="toggleCart()">
+            ✕
+        </button>
+
+    </div>
+
+
+    <div id="cartItems">
+
+        <p class="empty">
+            Your cart is empty! 🥺
+        </p>
+
+    </div>
+
+
+    <div class="cart-bottom">
+
+        <p>
+            Number of stickers:
+            <b id="totalItems">0</b>
+        </p>
+
+        <h2>
+
+            TOTAL:
+
+            <span>
+                ₱<span id="totalPrice">0</span>
+            </span>
+
+        </h2>
+
+        <button
+            class="checkout"
+            onclick="checkout()">
+
+            💌 CHECKOUT
+
+        </button>
+
+    </div>
+
+</aside>
+
+
+<!-- DARK BACKGROUND WHEN CART IS OPEN -->
+
+<div
+    id="overlay"
+    onclick="toggleCart()">
+</div>
+
+
+<!-- =========================
+     CHECKOUT POPUP
+========================= -->
+
+<div id="checkoutModal">
+
+    <div class="checkout-box">
+
+        <button
+            class="close"
+            onclick="closeCheckout()">
+
+            ✕
+
+        </button>
+
+
+        <h2>
+            💌 Sticker Order Form
+        </h2>
+
+        <p>
+            Almost done! Fill this out so I know
+            what stickers to prepare. 🎀
+        </p>
+
+
+        <!-- CUSTOMER NAME -->
+
+        <label>
+
+            Your name:
+
+            <input
+                id="customerName"
+                type="text"
+                placeholder="e.g. Cass">
+
+        </label>
+
+
+        <!-- CUSTOM NAME STICKER -->
+
+        <label>
+
+            ✏️ Nickname / Full Name Sticker:
+
+            <input
+                id="customName"
+                type="text"
+                placeholder="Only if you ordered one">
+
+        </label>
+
+
+        <!-- CUSTOM STICKER -->
+
+        <label>
+
+            💡 Want a sticker that isn't listed?
+
+            <input
+                id="customSticker"
+                type="text"
+                placeholder="e.g. pink camera with stars">
+
+        </label>
+
+
+        <!-- CUSTOM STICKER QUANTITY -->
+
+        <label>
+
+            How many of that custom sticker?
+
+            <input
+                id="customStickerQty"
+                type="number"
+                min="0"
+                value="0">
+
+        </label>
+
+
+        <!-- NOTES -->
+
+        <label>
+
+            💭 Extra requests:
+
+            <textarea
+                id="notes"
+                placeholder="Colors, design ideas, etc.">
+            </textarea>
+
+        </label>
+
+
+        <!-- ORDER SUMMARY -->
+
+        <div id="orderSummary">
+
+        </div>
+
+
+        <!-- SEND ORDER -->
+
+        <button
+            class="checkout"
+            onclick="placeOrder()">
+
+            ✨ PLACE ORDER ✨
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- =========================
+     FOOTER
+========================= -->
+
+<footer>
+
+    🎀 Cass' Sticker Shop • ₱2 each
+
+    <br><br>
+
+    Collect stickers, not responsibilities. 💗
+
+</footer>
+
+
+<!-- =========================
+     JAVASCRIPT
+========================= -->
+
+<script>
+
+
+/* ==========================================
+   STICKER LIST
+========================================== */
+
+const products = [
+
+    /* FOOD 🍦 */
+
+    ["Cute Popsicle", "🍧", "Cute & Food"],
+
+    ["Cute Ice Cream", "🍦", "Cute & Food"],
+
+    ["Strawberry", "🍓", "Cute & Food"],
+
+    ["Cupcake", "🧁", "Cute & Food"],
+
+    ["Boba", "🧋", "Cute & Food"],
+
+    ["Donut", "🍩", "Cute & Food"],
+
+    ["Cookie", "🍪", "Cute & Food"],
+
+    ["Candy", "🍬", "Cute & Food"],
+
+    ["Watermelon", "🍉", "Cute & Food"],
+
+    ["Cherry", "🍒", "Cute & Food"],
+
+    ["Cake", "🍰", "Cute & Food"],
+
+    ["Pizza", "🍕", "Cute & Food"],
+
+
+
+    /* CHARACTERS 🌸 */
+
+    ["Hello Kitty", "🎀", "Characters"],
+
+    ["My Melody", "🌸", "Characters"],
+
+    ["Kuromi", "🖤", "Characters"],
+
+    ["Cinnamoroll", "☁️", "Characters"],
+
+    ["Pompompurin", "🍮", "Characters"],
+
+    ["Pochacco", "🐶", "Characters"],
+
+    ["Keroppi", "🐸", "Characters"],
+
+    ["Little Twin Stars", "⭐", "Characters"],
+
+
+
+    /* KATSEYE 🎤 */
+
+    ["KATSEYE Group", "🎤", "Katsdye"],
+
+    ["KATSEYE Logo", "K", "Katsdye"],
+
+    ["KATSEYE Member 1", "💗", "Katsdye"],
+
+    ["KATSEYE Member 2", "💜", "Katsdye"],
+
+    ["KATSEYE Member 3", "💙", "Katsdye"],
+
+    ["KATSEYE Member 4", "💛", "Katsdye"],
+
+    ["KATSEYE Member 5", "💚", "Katsdye"],
+
+    ["KATSEYE Member 6", "🩷", "Katsdye"],
+
+
+
+    /* BINI 🌷 */
+
+    ["BINI Group", "🌷", "BINI"],
+
+    ["BINI Logo", "BINI", "BINI"],
+
+    ["BINI Member 1", "🌸", "BINI"],
+
+    ["BINI Member 2", "🩷", "BINI"],
+
+    ["BINI Member 3", "💜", "BINI"],
+
+    ["BINI Member 4", "💙", "BINI"],
+
+    ["BINI Member 5", "💛", "BINI"],
+
+    ["BINI Member 6", "💚", "BINI"],
+
+    ["BINI Member 7", "🧡", "BINI"],
+
+    ["BINI Member 8", "❤️", "BINI"],
+
+
+
+    /* CUSTOM ✏️ */
+
+    ["Nickname Sticker", "NAME", "Names"],
+
+    ["Full Name Sticker", "NAME", "Names"],
+
+    ["Custom Word Sticker", "WORD", "Names"],
+
+    ["Custom Initial", "A", "Names"],
+
+    ["Favorite Quote", "💬", "Names"],
+
+
+
+    /* SHAPES ⭐ */
+
+    ["Sparkly Star", "⭐", "Shapes"],
+
+    ["Pink Heart", "💗", "Shapes"],
+
+    ["Cute Cloud", "☁️", "Shapes"],
+
+    ["Butterfly", "🦋", "Shapes"],
+
+    ["Bow", "🎀", "Shapes"],
+
+    ["Flower", "🌷", "Shapes"],
+
+    ["Sparkles", "✨", "Shapes"],
+
+    ["Y2K Heart", "💿", "Shapes"],
+
+    ["Moon", "🌙", "Shapes"],
+
+    ["Rainbow", "🌈", "Shapes"],
+
+
+
+    /* ANIMALS 🐱 */
+
+    ["Cute Cat", "🐱", "Animals"],
+
+    ["Bunny", "🐰", "Animals"],
+
+    ["Frog", "🐸", "Animals"],
+
+    ["Bear", "🧸", "Animals"],
+
+    ["Duck", "🐥", "Animals"],
+
+    ["Panda", "🐼", "Animals"],
+
+    ["Penguin", "🐧", "Animals"],
+
+    ["Hamster", "🐹", "Animals"],
+
+    ["Dog", "🐶", "Animals"],
+
+    ["Baby Chick", "🐣", "Animals"]
+
+];
+
+
+/* ==========================================
+   CART
+========================================== */
+
+let cart = {};
+
+
+/* ==========================================
+   DISPLAY PRODUCTS
+========================================== */
+
+function renderProducts(list = products) {
+
+    const container =
+        document.getElementById("products");
+
+    container.innerHTML = "";
+
+
+    list.forEach((product) => {
+
+        const index =
+            products.indexOf(product);
+
+
+        container.innerHTML += `
+
+            <div class="product">
+
+                <div class="sticker">
+
+                    ${product[1]}
+
+                </div>
+
+
+                <h3>
+
+                    ${product[0]}
+
+                </h3>
+
+
+                <div class="product-bottom">
+
+                    <strong>
+                        ₱2
+                    </strong>
+
+
+                    <button
+                        onclick="addToCart(${index})">
+
+                        + Add
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+    });
+
+}
+
+
+/* ==========================================
+   FILTER
+========================================== */
+
+function filterProducts(category, button) {
+
+    document
+        .querySelectorAll("nav button")
+        .forEach(btn => {
+
+            btn.classList.remove("active");
+
+        });
+
+
+    button.classList.add("active");
+
+
+    if (category === "All") {
+
+        renderProducts(products);
+
+    }
+
+    else {
+
+        renderProducts(
+
+            products.filter(
+                product =>
+                product[2] === category
+            )
+
+        );
+
+    }
+
+}
+
+
+/* ==========================================
+   ADD TO CART
+========================================== */
+
+function addToCart(index) {
+
+    if (!cart[index]) {
+
+        cart[index] = 0;
+
+    }
+
+
+    cart[index]++;
+
+
+    updateCart();
+
+}
+
+
+/* ==========================================
+   CHANGE QUANTITY
+========================================== */
+
+function changeQuantity(index, amount) {
+
+    cart[index] += amount;
+
+
+    if (cart[index] <= 0) {
+
+        delete cart[index];
+
+    }
+
+
+    updateCart();
+
+}
+
+
+/* ==========================================
+   UPDATE CART
+========================================== */
+
+function updateCart() {
+
+    const cartItems =
+        document.getElementById("cartItems");
+
+
+    let total = 0;
+
+    let itemCount = 0;
+
+
+    cartItems.innerHTML = "";
+
+
+    for (const index in cart) {
+
+        const quantity =
+            cart[index];
+
+
+        const price =
+            quantity * 2;
+
+
+        total += price;
+
+        itemCount += quantity;
+
+
+        cartItems.innerHTML += `
+
+            <div class="cart-item">
+
+                <span class="cart-emoji">
+
+                    ${products[index][1]}
+
+                </span>
+
+
+                <div>
+
+                    <b>
+                        ${products[index][0]}
+                    </b>
+
+                    <small>
+                        ₱2 each
+                    </small>
+
+                </div>
+
+
+                <div class="quantity">
+
+                    <button
+                        onclick="changeQuantity(${index}, -1)">
+
+                        −
+
+                    </button>
+
+
+                    ${quantity}
+
+
+                    <button
+                        onclick="changeQuantity(${index}, 1)">
+
+                        +
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+    if (itemCount === 0) {
+
+        cartItems.innerHTML = `
+
+            <p class="empty">
+
+                Your cart is empty! 🥺
+
+            </p>
+
+        `;
+
+    }
+
+
+    document
+        .getElementById("cartCount")
+        .textContent = itemCount;
+
+
+    document
+        .getElementById("totalItems")
+        .textContent = itemCount;
+
+
+    document
+        .getElementById("totalPrice")
+        .textContent = total;
+
+}
+
+
+/* ==========================================
+   OPEN / CLOSE CART
+========================================== */
+
+function toggleCart() {
+
+    document
+        .getElementById("cart")
+        .classList.toggle("open");
+
+
+    document
+        .getElementById("overlay")
+        .classList.toggle("show");
+
+}
+
+
+/* ==========================================
+   CHECKOUT
+========================================== */
+
+function checkout() {
+
+    if (Object.keys(cart).length === 0) {
+
+        alert(
+            "Your cart is empty! Add some stickers first 🎀"
+        );
+
+        return;
+
+    }
+
+
+    let summary = "";
+
+
+    for (const index in cart) {
+
+        const quantity =
+            cart[index];
+
+
+        summary += `
+
+            ${products[index][0]}
+            × ${quantity}
+            = ₱${quantity * 2}
+
+            <br>
+
+        `;
+
+    }
+
+
+    summary += `
+
+        <hr>
+
+        <b>
+            Catalog stickers:
+            ₱${document
+                .getElementById("totalPrice")
+                .textContent}
+        </b>
+
+    `;
+
+
+    document
+        .
